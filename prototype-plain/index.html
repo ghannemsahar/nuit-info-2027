@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Museum of Humanity 2006–2046 · The Time Machine</title>
+  <meta name="description" content="Set the dial to any year between 2006 and 2046 and see what humanity achieved. Accessible to everyone.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#scene">Skip to the memories</a>
+  <canvas id="warp" aria-hidden="true"></canvas>
+  <div id="status" class="sr" role="status" aria-live="polite"></div>
+
+  <!-- ENTRANCE -->
+  <section id="intro" aria-labelledby="intro-title">
+    <p class="intro-line l1">Museum of Humanity · 2006 → 2046</p>
+    <h1 id="intro-title" class="intro-line l2">I have just come back<br>from <em>2046</em>.</h1>
+    <p class="intro-line l3">Turn the dial to any year. I'll show you what we did, and what we will do.</p>
+    <button id="enter" class="btn big intro-line l4" type="button">Enter the time machine</button>
+  </section>
+
+  <div id="app" hidden>
+    <header class="bar">
+      <span class="brand" aria-hidden="true">◐ Museum of Humanity</span>
+      <div class="tools" role="group" aria-label="Accessibility settings">
+        <button type="button" id="t-smaller" aria-label="Smaller text">A−</button>
+        <button type="button" id="t-bigger" aria-label="Larger text">A+</button>
+        <button type="button" id="t-contrast" aria-pressed="false">High contrast</button>
+        <button type="button" id="t-plain" aria-pressed="false">Plain language</button>
+        <button type="button" id="t-calm" aria-pressed="false">Calm motion</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="machine" aria-labelledby="machine-title">
+        <h2 id="machine-title" class="eyebrow">The Time Machine</h2>
+        <p class="era" id="era"></p>
+        <div class="year" id="yearbig" aria-hidden="true">2026</div>
+
+        <div class="dial">
+          <label for="lever" class="sr">Travel to year. Use the arrow keys, Page Up and Page Down, Home and End.</label>
+          <div class="track-wrap">
+            <div class="ticks" id="ticks" aria-hidden="true"></div>
+            <input id="lever" type="range" min="2006" max="2046" step="1" value="2026">
+          </div>
+          <div class="scale" aria-hidden="true"><span>2006</span><span>2026 · now</span><span>2046</span></div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn" id="prev">◀ Previous memory</button>
+          <button type="button" class="btn ghost" id="surprise">✦ Surprise me</button>
+          <button type="button" class="btn" id="next">Next memory ▶</button>
+        </div>
+        <p class="hint">Glowing marks on the dial are years with a memory.</p>
+      </section>
+
+      <section id="scene" tabindex="-1" aria-label="Memories from the selected year"></section>
+
+      <section id="tours" aria-labelledby="tours-title">
+        <h2 id="tours-title">Visit with a guide</h2>
+        <p class="lead">Every tour lists exactly what it offers. Tell us what you need and we'll only show tours that fit.</p>
+        <fieldset class="needs">
+          <legend>I need…</legend>
+          <label><input type="checkbox" name="need" value="wheelchair"> Wheelchair access</label>
+          <label><input type="checkbox" name="need" value="audio_described"> Audio description</label>
+          <label><input type="checkbox" name="need" value="sign_language"> Sign language</label>
+          <label><input type="checkbox" name="need" value="easy_read"> Easy-read</label>
+          <label><input type="checkbox" name="need" value="quiet"> A quiet visit</label>
+        </fieldset>
+        <div id="tour-list" class="tour-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer>Everything here was brought back from 2046. Memories after 2026 are souvenirs from the future.</footer>
+  </div>
+
+  <dialog id="book" aria-labelledby="book-title">
+    <form method="dialog" id="book-form">
+      <h2 id="book-title">Book a seat</h2>
+      <p id="book-tour" class="lead"></p>
+      <label>Your name <input name="name" required maxlength="120" autocomplete="name"></label>
+      <label>How many people? <input name="party" type="number" min="1" max="10" value="1" required></label>
+      <fieldset class="needs">
+        <legend>Needs for this visit</legend>
+        <div id="book-needs"></div>
+      </fieldset>
+      <p id="book-error" class="error" role="alert"></p>
+      <div class="row">
+        <button type="button" class="btn ghost" id="book-cancel">Cancel</button>
+        <button type="submit" class="btn">Confirm booking</button>
+      </div>
+    </form>
+    <div id="book-done" hidden>
+      <h2>You're booked ✦</h2>
+      <p>Your booking code is</p>
+      <p class="code" id="book-code"></p>
+      <p id="book-summary"></p>
+      <button type="button" class="btn" id="book-close">Close</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
