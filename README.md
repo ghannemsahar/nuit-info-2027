@@ -11,6 +11,8 @@ Projet de la Nuit de l'Info 2026 — sujet national « Musée des réussites » 
 - **Voyager dans le temps** : curseur au bord droit de l'écran = futur, bord gauche = passé ; ou glisser le cadran ; ou flèches du clavier.
 - **Accessibilité d'abord** : vrai curseur natif (clavier, lecteurs d'écran), texte **en langage simple**, **lecture à voix haute**, descriptions d'images visibles,
   contraste élevé, taille du texte, **mouvement réduit** (suit aussi `prefers-reduced-motion`), lien d'évitement, formulaires étiquetés.
+- **Français / English** : bouton FR/EN dès l'écran d'entrée (et dans Réglages) ; tout le contenu est traduit.
+- **Préparer ma visite** : temps, centre d'intérêt et besoins → parcours + visites guidées compatibles (même moteur que l'outil MCP `plan_visit`).
 - **Visites guidées** qui déclarent précisément leur accessibilité (fauteuil, audiodescription, LSF, langage simple, calme) ; la réservation refuse une visite incompatible.
 - **Mur des espoirs** : chacun épingle une lettre à 2046.
 - Tout est fictif : un 2006–2046 imaginé ; les souvenirs après 2026 sont des souvenirs du futur.
@@ -67,5 +69,5 @@ prototype-plain/   premier prototype HTML (archive)
 `book_tour` · `get_booking` · `cancel_booking` · `read_letters` · `write_letter` · `show_on_screen` — documentation interactive sur `/docs`.
 
 ## Limites assumées (une nuit)
-Pas de comptes (le code de réservation est le seul identifiant), interface en anglais (visites en fr/en/LSF),
+Pas de comptes (le code de réservation est le seul identifiant), messages d'erreur du serveur en anglais,
 illustrations générées au lieu de vraies œuvres, pas de paiement.

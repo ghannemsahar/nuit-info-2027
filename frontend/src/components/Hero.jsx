@@ -3,22 +3,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { MAX, MIN, NOW } from "../constants";
 import { time } from "../engine";
+import { useI18n } from "../i18n";
 
-const PX = 150;          // pixels per year on the ruler
 const MAX_SPEED = 4.5;   // years per second with the cursor at the very edge
-const DEAD = 0.3;        // middle 30% of the screen on each side of centre does nothing
-const LEVELS = [30, 72, 114]; // stem heights so neighbouring labels never overlap
-const eraText = (y) => (y < NOW ? "The past. What we remember." : y === NOW ? "Now. Where it all turns." : "A souvenir from the future. I brought this back for you.");
+const DEAD = 0.3;        // the middle of the screen does nothing; only the outer edges travel
 const clamp = (v) => Math.max(MIN, Math.min(MAX, v));
 const YEARS = Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i);
-const DECADES = [2010, 2020, 2030, 2040];
 
+/* The opening screen: a title, one memory, and a dial. Everything else is out of the way. */
 export default function Hero({ exhibits, rooms, prefs, jump, speech, error, focusRuler }) {
+  const { t, locale } = useI18n();
   const root = useRef(null);
-  const track = useRef(null);
-  const far = useRef(null);
   const lever = useRef(null);
-  const leverActive = useRef(false); // true while the visitor is dragging the dial thumb
+  const leverActive = useRef(false); // true while the visitor is dragging the dial
   const calm = useRef(prefs.calm);
   const engine = useRef(time);
   const [year, setYear] = useState(NOW);
@@ -30,6 +27,8 @@ export default function Hero({ exhibits, rooms, prefs, jump, speech, error, focu
   const here = exhibits.filter((e) => e.year === year);
   const prevYear = [...years].reverse().find((y) => y < year);
   const nextYear = years.find((y) => y > year);
+  const era = year < NOW ? "past" : year === NOW ? "now" : "future";
+  const titles = here.map((e) => e.title).join(", ");
 
   const go = useCallback((y) => {
     const e = engine.current;
@@ -41,15 +40,11 @@ export default function Hero({ exhibits, rooms, prefs, jump, speech, error, focu
   useEffect(() => {
     const e = engine.current;
     const apply = () => {
-      const x = -(e.pos - MIN) * PX;
-      if (track.current) track.current.style.transform = `translate3d(${x}px,0,0)`;
-      if (far.current) far.current.style.transform = `translate3d(${x * 0.45}px,0,0)`;
       if (lever.current && !leverActive.current) lever.current.value = e.pos;
       const r = Math.round(e.pos);
       if (r !== e.lastYear) { e.lastYear = r; setYear(r); }
-      const t = ((e.pos - MIN) / (MAX - MIN)).toFixed(3);
-      if (t !== e.lastT) { e.lastT = t; document.documentElement.style.setProperty("--t", t); }
-      // --spd (0..1) = how fast we're travelling; the CSS splits the colours of the year and title with it
+      const k = ((e.pos - MIN) / (MAX - MIN)).toFixed(3);
+      if (k !== e.lastT) { e.lastT = k; document.documentElement.style.setProperty("--t", k); }
       const spd = Math.min(1, Math.abs(e.speed) / MAX_SPEED).toFixed(2);
       if (spd !== e.lastSpd) { e.lastSpd = spd; root.current?.style.setProperty("--spd", spd); }
     };
@@ -79,74 +74,49 @@ export default function Hero({ exhibits, rooms, prefs, jump, speech, error, focu
   /* ---------- the cursor: far right = forward in time, far left = backward ---------- */
   useEffect(() => {
     const e = engine.current;
-    const lean = (v) => root.current?.style.setProperty("--lean", v);
     const move = (ev) => {
       if (ev.pointerType === "touch") return;
-      const overUi = ev.target.closest?.("button, a, input, dialog, [role=group]");
-      if (overUi || calm.current) { e.velTarget = 0; lean(0); return; }
+      const overUi = ev.target.closest?.("button, a, input, select, textarea, dialog, [role=group]");
+      if (overUi || calm.current) { e.velTarget = 0; return; }
       const n = (ev.clientX / window.innerWidth) * 2 - 1;       // -1 (left edge) … 1 (right edge)
       const m = Math.max(0, (Math.abs(n) - DEAD) / (1 - DEAD));  // 0 inside the dead zone, 1 at the edge
       e.velTarget = Math.sign(n) * Math.pow(m, 1.6) * MAX_SPEED;
-      lean((Math.sign(n) * m).toFixed(3));
     };
-    const stopDrift = () => { e.velTarget = 0; lean(0); };
+    const stop = () => { e.velTarget = 0; };
     window.addEventListener("pointermove", move);
-    document.documentElement.addEventListener("pointerleave", stopDrift);
-    window.addEventListener("blur", stopDrift);
+    document.documentElement.addEventListener("pointerleave", stop);
+    window.addEventListener("blur", stop);
     return () => {
       window.removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("pointerleave", stopDrift);
-      window.removeEventListener("blur", stopDrift);
+      document.documentElement.removeEventListener("pointerleave", stop);
+      window.removeEventListener("blur", stop);
     };
   }, []);
 
-  /* ---------- jump requests from other sections ---------- */
   useEffect(() => { if (jump) go(jump.year); }, [jump, go]);
-
-  /* Keyboard visitors get the ruler focused straight away. Mouse visitors don't, so no stray focus ring. */
   useEffect(() => { if (focusRuler) lever.current?.focus({ preventScroll: true }); }, [focusRuler]);
 
   /* ---------- entrance animation ---------- */
   useEffect(() => {
     if (prefs.calm) return;
     const ctx = gsap.context(() => {
-      gsap.from(".title .w", { yPercent: 115, duration: 1.2, ease: "power4.out", stagger: 0.14 });
-      gsap.from(".kicker, .hint", { opacity: 0, y: 14, duration: 0.9, delay: 0.7, stagger: 0.15 });
-      gsap.from(".band", { opacity: 0, y: 50, duration: 1.1, delay: 0.5, ease: "power3.out" });
+      gsap.from(".title .w", { yPercent: 115, duration: 1.1, ease: "power4.out", stagger: 0.12 });
+      gsap.from(".kicker, .hint", { opacity: 0, y: 12, duration: 0.8, delay: 0.6, stagger: 0.12 });
     }, root);
     return () => ctx.revert();
   }, [prefs.calm]);
 
   /* ---------- screen-reader announcement, debounced so drifting doesn't spam ---------- */
   useEffect(() => {
-    const t = setTimeout(() => {
-      setStatus(here.length ? `${year}. ${here.map((e) => e.title).join(", ")}.` : `${year}. Nothing filed this year.`);
-    }, 600);
-    return () => clearTimeout(t);
-  }, [year, here]);
-
-  /* ---------- drag (touch and mouse) on the ruler ---------- */
-  const drag = useRef(null);
-  const onPointerDown = (ev) => {
-    if (ev.button !== 0) return;
-    const e = engine.current;
-    e.dragging = true; e.target = null;
-    drag.current = { x: ev.clientX, pos: e.pos };
-    ev.currentTarget.setPointerCapture(ev.pointerId);
-  };
-  const onPointerMove = (ev) => {
-    if (!drag.current) return;
-    engine.current.pos = clamp(drag.current.pos - (ev.clientX - drag.current.x) / PX);
-  };
-  const onPointerUp = () => { drag.current = null; engine.current.dragging = false; engine.current.vel = 0; };
+    const id = setTimeout(() => setStatus(here.length ? t("status.some", { y: year, titles }) : t("status.none", { y: year })), 600);
+    return () => clearTimeout(id);
+  }, [year, here, titles, t]);
 
   const onKeyDown = (ev) => {
     const r = engine.current.target ?? Math.round(engine.current.pos); // chain presses from where we're heading
     const map = { ArrowRight: r + 1, ArrowUp: r + 1, ArrowLeft: r - 1, ArrowDown: r - 1, PageUp: r + 5, PageDown: r - 5, Home: MIN, End: MAX };
     if (ev.key in map) { ev.preventDefault(); go(map[ev.key]); }
   };
-
-  /* ---------- the dial (native range input = real slider semantics) ---------- */
   const onLeverDown = () => { leverActive.current = true; engine.current.dragging = true; engine.current.target = null; };
   const onLeverInput = (ev) => { if (leverActive.current) engine.current.pos = clamp(+ev.target.value); };
   const onLeverUp = () => {
@@ -159,104 +129,71 @@ export default function Hero({ exhibits, rooms, prefs, jump, speech, error, focu
     if (others.length) go(others[Math.floor(Math.random() * others.length)]);
   };
 
-  const sorted = useMemo(() => [...exhibits].sort((a, b) => a.year - b.year || a.id - b.id), [exhibits]);
+  const words = (s) => s.split(" ").map((w, i) => <span key={i}><span className="w">{w}</span>{" "}</span>);
 
   return (
     <section className="hero" id="top" ref={root} aria-labelledby="site-title">
       <div className="hero-mid">
         <div className="hero-copy">
-          <p className="kicker">Museum of Humanity · 2006 → 2046</p>
+          <p className="kicker">{t("intro.kicker")}</p>
           <h1 className="title" id="site-title">
-            <span className="line"><span className="w">What</span> <span className="w">Went</span></span>
-            <span className="line"><span className="w"><em>Right</em></span></span>
+            <span className="line">{words(t("title.1"))}</span>
+            <span className="line"><span className="w"><em>{t("title.2")}</em></span></span>
           </h1>
           <p className="hint">
-            Curated by someone who just got back from 2046.
-            <span className="hint-mouse"> Move your cursor to the right edge of the screen to travel forward in time, to the left edge to go back.</span>
-            <span className="hint-touch"> Drag the ruler or the dial to travel through time.</span>
-            {" "}Keyboard: use the arrow keys on the dial.
+            {t("hero.curated")}
+            <span className="hint-mouse"> {t("hero.mouse")}</span>
+            <span className="hint-touch"> {t("hero.touch")}</span>
           </p>
         </div>
 
         <div className="panel">
-          <p className="meta era">{eraText(year)}</p>
+          <p className="meta era">{t("era." + era)}</p>
           <div className="panel-top">
             <p className="panel-year" aria-hidden="true">{year}</p>
             <div className="panel-nav">
               <button type="button" className="btn ghost" disabled={prevYear == null} onClick={() => go(prevYear)}>
-                ◀ {prevYear ?? "—"}<span className="sr"> previous memory</span>
+                ◀ {prevYear ?? "—"}<span className="sr"> {t("panel.prev")}</span>
               </button>
               <button type="button" className="btn ghost" disabled={nextYear == null} onClick={() => go(nextYear)}>
-                {nextYear ?? "—"} ▶<span className="sr"> next memory</span>
+                {nextYear ?? "—"} ▶<span className="sr"> {t("panel.next")}</span>
               </button>
             </div>
           </div>
-          {error && <p className="error" role="alert">The museum is closed right now: {error}</p>}
+          {error && <p className="error" role="alert">{t("panel.closed", { e: error })}</p>}
           {here.length > 0 ? (
-            here.map((e) => (
-              <article key={e.id} className="exhibit">
-                <figure className="frame"><Art id={e.id} year={e.year} /></figure>
-                <div className="plaque">
-                <p className="meta">
-                  No.&nbsp;{String(e.id).padStart(3, "0")} · {rooms[e.room_id]}{e.year > NOW ? " · from the future" : ""}
-                </p>
-                <h2>{e.title}</h2>
-                <p className={"text" + (prefs.plain ? " plain" : "")}>{prefs.plain ? e.easy_read : e.summary}</p>
-                <p className="imgdesc"><b>Image description:</b> {e.image_alt}</p>
-                <button
-                  type="button" className="btn ghost" aria-pressed={speech.speakingId === e.id}
-                  onClick={() => speech.toggle(e.id, `${e.title}. ${e.year}. ${prefs.plain ? e.easy_read : e.summary}`, e.audio_url)}
-                >
-                  {speech.speakingId === e.id ? "■ Stop reading" : "▶ Read aloud"}<span className="sr"> {e.title}</span>
-                </button>
-                </div>
-              </article>
-            ))
+            here.map((e) => {
+              const text = prefs.plain ? e.easy_read : e.summary;
+              return (
+                <article key={e.id} className="exhibit">
+                  <figure className="frame"><Art id={e.id} year={e.year} /></figure>
+                  <div className="plaque">
+                    <p className="meta">{t("ex.no")}&nbsp;{String(e.id).padStart(3, "0")} · {rooms[e.room_id]}{e.year > NOW ? ` · ${t("ex.future")}` : ""}</p>
+                    <h2>{e.title}</h2>
+                    <p className={"text" + (prefs.plain ? " plain" : "")}>{text}</p>
+                    <p className="imgdesc"><b>{t("ex.imgdesc")}</b> {e.image_alt}</p>
+                    <button type="button" className="btn ghost" aria-pressed={speech.speakingId === e.id}
+                      onClick={() => speech.toggle(e.id, `${e.title}. ${e.year}. ${text}`, e.audio_url, locale)}>
+                      {speech.speakingId === e.id ? `■ ${t("ex.stop")}` : `▶ ${t("ex.read")}`}<span className="sr"> {e.title}</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })
           ) : (
             !error && (
               <div className="exhibit quiet">
-                <h2>Static on the line…</h2>
-                <p className="text">Nothing was filed for {year}. The signal is quiet, but there are memories close by.</p>
+                <h2>{t("static.title")}</h2>
+                <p className="text">{t("static.body", { y: year })}</p>
               </div>
             )
           )}
         </div>
       </div>
 
-      <div
-        className="band" aria-hidden="true"
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
-      >
-        <div className="far" ref={far} aria-hidden="true">
-          {DECADES.map((d) => <span key={d} className="decade" style={{ left: (d - MIN) * PX * 0.45 }}>{d}</span>)}
-        </div>
-        <div className="baseline" aria-hidden="true" />
-        <div className="track" ref={track} aria-hidden="true">
-          {YEARS.map((y) => {
-            const label = y % 5 === 0 || y === MIN || y === MAX;
-            return (
-              <span key={y} className={"tick" + (label ? " major" : "")} style={{ left: (y - MIN) * PX }}>
-                {label && <i>{y}</i>}
-              </span>
-            );
-          })}
-          {sorted.map((e, i) => (
-            <span key={e.id} className={"marker" + (e.year === year ? " on" : "")} style={{ left: (e.year - MIN) * PX, "--h": LEVELS[i % 3] + "px" }}>
-              <button type="button" tabIndex={-1} onClick={() => go(e.year)}>
-                <small>{e.year}</small>{e.title}
-              </button>
-            </span>
-          ))}
-        </div>
-        <div className="playhead" aria-hidden="true"><span /></div>
-        <div className="edge edge-l" aria-hidden="true"><b>◀◀</b> the past</div>
-        <div className="edge edge-r" aria-hidden="true">the future <b>▶▶</b></div>
-      </div>
-
       <div className="dial-row">
         <div className="dial">
-          <label htmlFor="lever" className="sr">Travel to a year. Left and right arrow keys move one year, Page Up and Page Down five. Home and End jump to 2006 and 2046.</label>
+          <label htmlFor="lever" className="sr">{t("dial.label")}</label>
           <div className="dial-wrap">
             <div className="dial-ticks" aria-hidden="true">
               {YEARS.map((y) => (
@@ -266,14 +203,14 @@ export default function Hero({ exhibits, rooms, prefs, jump, speech, error, focu
             </div>
             <input
               id="lever" ref={lever} type="range" min={MIN} max={MAX} step="any" defaultValue={NOW}
-              aria-valuetext={here.length ? `${year}: ${here.map((e) => e.title).join(", ")}` : `${year}: nothing filed`}
+              aria-valuetext={here.length ? t("dial.some", { y: year, titles }) : t("dial.none", { y: year })}
               onKeyDown={onKeyDown} onPointerDown={onLeverDown} onInput={onLeverInput}
               onPointerUp={onLeverUp} onPointerCancel={onLeverUp} onBlur={onLeverUp}
             />
           </div>
-          <div className="dial-scale" aria-hidden="true"><span>2006</span><span>2026 · now</span><span>2046</span></div>
+          <div className="dial-scale" aria-hidden="true"><span>2006</span><span>{t("dial.now")}</span><span>2046</span></div>
         </div>
-        <button type="button" className="btn ghost" onClick={surprise}>✦ Surprise me</button>
+        <button type="button" className="btn ghost" onClick={surprise}>{t("surprise")}</button>
       </div>
       <div className="sr" role="status" aria-live="polite">{status}</div>
     </section>

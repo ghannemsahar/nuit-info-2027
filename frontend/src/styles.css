@@ -287,3 +287,55 @@ body { background-image: none; }
 html.hc .note-card { transform: none; }
 @media (max-width: 800px) { .letters-grid { grid-template-columns: 1fr; } .letters { padding-top: 4rem; } }
 html.calm .note-card { transform: none; }
+
+/* =====================  SIMPLER: fewer things on screen at once  ===================== */
+.hero { padding-top: 2rem; }
+.hero-mid { align-items: center; }
+.panel-year { text-shadow: none; }
+.exhibit { border-top: 1px solid var(--line); }
+.frame { box-shadow: none; }
+.hint { max-width: 30rem; }
+.note { min-height: 50svh; }
+.note-card, .note-card:nth-child(n) { transform: none; box-shadow: none; }
+
+/* rooms: a calm two-column list, no pinned sideways scroll, no giant numerals */
+.rooms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.room { padding: 3rem var(--pad); border-bottom: 1px solid var(--line); display: grid; gap: .6rem; align-content: start; }
+.room:nth-child(odd) { border-right: 1px solid var(--line); }
+.room h3 { font-size: clamp(1.7rem, 3vw, 2.6rem); }
+.room .catalog { max-width: none; }
+@media (max-width: 899px) { .rooms-grid { grid-template-columns: 1fr; } .room:nth-child(odd) { border-right: 0; } .room { padding: 2.2rem var(--pad); } }
+
+/* sections breathe */
+.tours, .letters { padding-top: 5rem; }
+.all-title { margin: 2.5rem 0 1rem; font-size: 1.1rem; font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; font-weight: 400; color: var(--muted); }
+
+/* plan my visit */
+.plan { margin: 2rem 0 0; border: 1px solid var(--line); padding: 1.4rem; display: grid; gap: 1rem; }
+.plan h3 { font-size: 1.6rem; }
+.plan .lead { margin: 0; max-width: 40rem; }
+.plan-fields { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+.plan-fields label { display: grid; gap: .3rem; font-weight: 600; min-width: 13rem; }
+.plan select { padding: .65rem .8rem; font: inherit; font-weight: 400; background: var(--paper); color: var(--ink); border: 1.5px solid var(--line); min-height: 2.75rem; }
+.plan-out { display: grid; gap: 1rem; }
+.plan-out h4 { margin: .6rem 0 0; font-size: 1.1rem; }
+.plan-out h4 .meta { margin-left: .6rem; }
+.advice { margin: 0; padding-left: 1.1rem; color: var(--muted); display: grid; gap: .3rem; }
+.route { list-style: none; margin: 0; padding: 0; display: grid; }
+.route li { display: grid; grid-template-columns: 3.4rem 1fr auto; gap: .2rem .8rem; padding: .6rem 0; border-top: 1px solid var(--line); align-items: baseline; }
+.route .yr { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.route .t { font-family: var(--display); font-weight: 500; font-size: 1.1rem; }
+.route .link { grid-column: 2 / 4; justify-self: start; }
+
+/* language switch on the entrance screen + in the settings panel */
+.lang-switch { position: absolute; top: 1rem; right: 1rem; display: flex; gap: .35rem; }
+.lang-switch button, .a11y-row button { background: transparent; border: 1px solid var(--line); padding: .35rem .7rem; font-size: .8rem; min-height: 2.5rem; min-width: 2.75rem; }
+.lang-switch button[aria-pressed="true"], .a11y-row button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+.a11y-row { display: flex; gap: .45rem; } .a11y-row button { flex: 1; text-align: center; }
+.intro { position: relative; }
+
+/* "what your AI just did" */
+.toast-zone { position: fixed; z-index: 60; left: 0; right: 0; bottom: 1rem; display: flex; justify-content: center; pointer-events: none; padding: 0 1rem; }
+.toast { pointer-events: auto; margin: 0; max-width: 34rem; background: var(--ink); color: var(--paper); padding: .85rem 1.1rem; font-weight: 600; border-left: 6px solid var(--accent); }
+@media (max-width: 700px) { .toast-zone { bottom: 4.9rem; } .plan { padding: 1rem; } .plan-fields label { min-width: 100%; } .plan-fields .btn { width: 100%; } .lang-switch { top: .6rem; right: .6rem; } }
+html.calm .toast { transition: none; }

@@ -238,8 +238,18 @@ class ScreenIn(BaseModel):
     year: int = Field(ge=2006, le=2046)
 
 
+class NoticeIn(BaseModel):
+    """What an AI guide just did on the visitor's behalf; the page turns it into a short message."""
+    kind: Literal["booked", "cancelled", "letter"]
+    n: Optional[int] = Field(None, ge=1, le=10)
+    title: Optional[str] = Field(None, max_length=100)
+    code: Optional[str] = Field(None, max_length=12)
+
+
 class ScreenState(BaseModel):
     code: str
     year: Optional[int] = None
     seq: int = 0
     paired: bool = False  # a browser with this code is listening right now
+    notice: Optional[dict] = None
+    notice_seq: int = 0

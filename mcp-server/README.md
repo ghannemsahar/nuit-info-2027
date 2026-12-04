@@ -37,6 +37,8 @@ Test complet : `python mcp-server/test_client.py http://127.0.0.1:8000/mcp` (ou 
 | `read_letters` / `write_letter` | Lire / épingler une lettre sur le **mur des espoirs** (public) | lecture / écriture confirmée |
 | `show_on_screen` | **Piloter l'écran du visiteur** : son navigateur voyage dans le temps tout seul | action sur le site |
 
+Astuce : `book_tour`, `cancel_booking` et `write_letter` acceptent aussi `session` (le code d'appairage). Le site affiche alors, en toutes lettres, ce que l'IA vient de faire (« Votre guide IA a réservé 2 places… ») et se met à jour.
+
 Les noms d'outils sont identiques aux `operation_id` de l'API (`/docs`). Chaque outil porte des *annotations*
 (`readOnlyHint`, `destructiveHint`…) et une description écrite pour que l'IA choisisse le bon outil.
 Aussi exposés : 6 **resources** (`museum://year/2041`, `museum://room/3`, `museum://timeline`, …) et 4 **prompts**

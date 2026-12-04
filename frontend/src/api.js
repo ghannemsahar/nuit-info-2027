@@ -21,3 +21,9 @@ export const getScreen = (code) => req(`/screens/${code}`);
 export const getLetters = () => req("/letters?limit=12");
 export const postLetter = (body) =>
   req("/letters", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export const getPlan = ({ minutes, interest, needs }) => {
+  const q = new URLSearchParams({ minutes: String(minutes) });
+  if (interest) q.set("interest", interest);
+  needs.forEach((n) => q.append("need", n));
+  return req("/visit-plan?" + q.toString());
+};

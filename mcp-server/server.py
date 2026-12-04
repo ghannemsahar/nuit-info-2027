@@ -99,6 +99,15 @@ def build_server(client: httpx.AsyncClient, embedded: bool = False) -> FastMCP:
             return None
         return res.action == "accept" and bool(res.data and res.data.confirm)
 
+    async def announce(session: Optional[str], **notice):
+        """Tell the visitor's paired page what just happened (best effort: never fails the tool)."""
+        if not session:
+            return
+        try:
+            await client.post(f"/screens/{session}/notice", json=clean(notice), timeout=5)
+        except Exception:
+            pass
+
     async def gate(ctx: Context, confirmed: bool, summary: str, tool: str) -> Optional[dict]:
         """Return a response dict if the action must NOT proceed yet, else None."""
         if confirmed:
@@ -164,10 +173,11 @@ def build_server(client: httpx.AsyncClient, embedded: bool = False) -> FastMCP:
     # ---------------------------------------------------------- bookings (write)
     @mcp.tool(annotations=WRITE)
     async def book_tour(ctx: Context, tour_id: int, name: str, party_size: int = 1,
-                        needs: Optional[list[Need]] = None, confirmed: bool = False) -> dict:
+                        needs: Optional[list[Need]] = None, confirmed: bool = False, session: Optional[str] = None) -> dict:
         """Book seats on a tour (CHANGES DATA). The human must confirm: the server asks them directly when the client
         supports it; otherwise it answers needs_confirmation and you must ask, then call again with confirmed=true.
-        Fails if the tour is full (409) or lacks a need (422). Returns the booking code the visitor must keep."""
+        Fails if the tour is full (409) or lacks a need (422). Returns the booking code the visitor must keep.
+        Pass `session` (the visitor's pairing code, if they gave one) so their page shows what you did."""
         needs = needs or []
         tour = await call("GET", f"/tours/{tour_id}")
         summary = (f"Book {party_size} seat(s) on '{tour['title']}' ({tour['starts_at']}, {tour['language']}) "
@@ -176,6 +186,7 @@ def build_server(client: httpx.AsyncClient, embedded: bool = False) -> FastMCP:
         if stop:
             return stop
         booking = await call("POST", f"/tours/{tour_id}/bookings", json={"name": name, "party_size": party_size, "needs": needs})
+        await announce(session, kind="booked", n=party_size, title=tour["title"], code=booking["code"])
         return {"status": "booked", **booking}
 
     @mcp.tool(annotations=READ)
@@ -187,14 +198,17 @@ def build_server(client: httpx.AsyncClient, embedded: bool = False) -> FastMCP:
         return b
 
     @mcp.tool(annotations=DESTROY)
-    async def cancel_booking(ctx: Context, code: str, confirmed: bool = False) -> dict:
-        """Cancel a booking and release its seats (DESTRUCTIVE). Needs the human's confirmation, like book_tour."""
+    async def cancel_booking(ctx: Context, code: str, confirmed: bool = False, session: Optional[str] = None) -> dict:
+        """Cancel a booking and release its seats (DESTRUCTIVE). Needs the human's confirmation, like book_tour.
+        Pass `session` (pairing code) so the visitor's page shows what you did."""
         b = await call("GET", f"/bookings/{code}")
         summary = f"Cancel booking {b['code']}: {b['party_size']} seat(s) for {b['name']} on '{b['tour']['title']}'."
         stop = await gate(ctx, confirmed, summary, "cancel_booking")
         if stop:
             return stop
-        return {"status": "cancelled", **await call("DELETE", f"/bookings/{code}")}
+        done = await call("DELETE", f"/bookings/{code}")
+        await announce(session, kind="cancelled", code=done["code"])
+        return {"status": "cancelled", **done}
 
     # ----------------------------------------------------------------- letters
     @mcp.tool(annotations=READ)
@@ -207,14 +221,17 @@ def build_server(client: httpx.AsyncClient, embedded: bool = False) -> FastMCP:
         return {"notice": UNTRUSTED, "letters": rows}
 
     @mcp.tool(annotations=WRITE_PUBLIC)
-    async def write_letter(ctx: Context, text: str, author: Optional[str] = None, confirmed: bool = False) -> dict:
+    async def write_letter(ctx: Context, text: str, author: Optional[str] = None, confirmed: bool = False,
+                           session: Optional[str] = None) -> dict:
         """Pin a letter to 2046 on the PUBLIC wall (10-280 characters, no links). It becomes visible to every visitor, so the
-        human must approve the exact words first (same confirmation flow as book_tour)."""
+        human must approve the exact words first (same confirmation flow as book_tour). Pass `session` (pairing code) so their page shows it."""
         summary = f"Publish this letter to 2046 on the public wall, signed '{author or 'A visitor'}': “{text}”"
         stop = await gate(ctx, confirmed, summary, "write_letter")
         if stop:
             return stop
-        return {"status": "published", **await call("POST", "/letters", json=clean({"text": text, "author": author}))}
+        posted = await call("POST", "/letters", json=clean({"text": text, "author": author}))
+        await announce(session, kind="letter")
+        return {"status": "published", **posted}
 
     # ------------------------------------------------------- act on the website
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False))

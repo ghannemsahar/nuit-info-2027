@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getScreen } from "./api";
 
 /* ---- visitor preferences (localStorage can be blocked, so every access is guarded) ---- */
 const read = (k, d) => {
@@ -42,7 +43,7 @@ export function useSpeech() {
     setSpeakingId(null);
   }, []);
 
-  const toggle = useCallback((id, text, audioUrl) => {
+  const toggle = useCallback((id, text, audioUrl, lang = "en-US") => {
     if (speakingId === id) { stop(); return; }
     stop();
     const mine = token.current;
@@ -51,7 +52,7 @@ export function useSpeech() {
     const speak = () => {
       if (!("speechSynthesis" in window)) { done(); return; }
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = 0.95; u.onend = done; u.onerror = done;
+      u.lang = lang; u.rate = 0.95; u.onend = done; u.onerror = done;
       window.speechSynthesis.speak(u);
     };
     if (audioUrl) {
@@ -63,4 +64,34 @@ export function useSpeech() {
 
   useEffect(() => stop, [stop]);
   return { speakingId, toggle, stop };
+}
+
+/* ---- pairing: an AI guide (through the MCP server) can move this page and tell the visitor what it did ---- */
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => ALPHABET[b % ALPHABET.length]).join("");
+
+export function usePairing(onEvent) {
+  const [on, setOn] = useState(false);
+  const [code] = useState(newCode);
+  const seen = useRef({ seq: null, nseq: null });
+
+  useEffect(() => {
+    if (!on) { seen.current = { seq: null, nseq: null }; return; }
+    let live = true;
+    const poll = () => {
+      if (document.hidden) return;
+      getScreen(code).then((s) => {
+        if (!live) return;
+        const p = seen.current;
+        if (p.seq === null) { seen.current = { seq: s.seq, nseq: s.notice_seq }; return; }
+        if (s.seq !== p.seq && s.year) { p.seq = s.seq; onEvent({ type: "travel", year: s.year }); }
+        if (s.notice_seq !== p.nseq && s.notice) { p.nseq = s.notice_seq; onEvent({ type: "notice", ...s.notice }); }
+      }).catch(() => {});
+    };
+    poll();
+    const id = setInterval(poll, 1500);
+    return () => { live = false; clearInterval(id); };
+  }, [on, code, onEvent]);
+
+  return { on, setOn, code };
 }

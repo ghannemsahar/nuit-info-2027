@@ -13,7 +13,7 @@ export default function Starfield({ calm }) {
 
   useEffect(() => {
     const cv = ref.current, ctx = cv.getContext("2d");
-    const stars = Array.from({ length: 260 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
+    const stars = Array.from({ length: 120 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
     let W, H, warp = 0, lastScroll = window.scrollY;
 
     const color = (a) => {

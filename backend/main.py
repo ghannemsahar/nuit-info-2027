@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from models import (
     Base, Booking, BookingIn, BookingOut, CancelOut, Exhibit, ExhibitOut, Letter, LetterIn, LetterOut,
-    Need, Neighbour, Room, RoomDetail, RoomOut, RouteStop, ScreenIn, ScreenState, SessionLocal, Tour, TourDetail, TourOut,
+    Need, Neighbour, Room, RoomDetail, RoomOut, RouteStop, NoticeIn, ScreenIn, ScreenState, SessionLocal, Tour, TourDetail, TourOut,
     VisitPlan, YearDispatch, engine,
 )
 from seed import ensure_seeded, roll_tours
@@ -467,7 +467,7 @@ def _screen(code: str) -> dict:
         del SCREENS[k]
     if len(SCREENS) > 2000 and code.upper() not in SCREENS:
         raise HTTPException(503, "Too many open screens right now.")
-    return SCREENS.setdefault(code.upper(), {"year": None, "seq": 0, "at": 0.0, "seen": 0.0})
+    return SCREENS.setdefault(code.upper(), {"year": None, "seq": 0, "at": 0.0, "seen": 0.0, "notice": None, "nseq": 0})
 
 
 @app.post("/screens/{code}/travel", response_model=ScreenState, operation_id="show_on_screen")
@@ -487,7 +487,20 @@ def get_screen(code: str = PathParam(pattern=CODE_RE), _rl=rate_limit("screen-po
     """Polled by the page to learn whether an AI guide asked it to travel."""
     st = _screen(code)
     st["seen"] = time.monotonic()
-    return ScreenState(code=code.upper(), year=st["year"], seq=st["seq"], paired=True)
+    return ScreenState(code=code.upper(), year=st["year"], seq=st["seq"], paired=True,
+                       notice=st["notice"], notice_seq=st["nseq"])
+
+
+@app.post("/screens/{code}/notice", response_model=ScreenState, operation_id="announce_on_screen", include_in_schema=False)
+def announce_on_screen(body: NoticeIn, code: str = PathParam(pattern=CODE_RE), _rl=rate_limit("notice", 60)):
+    """Used by the MCP server after it books, cancels or pins a letter, so the visitor sees what their AI did.
+    Ignored unless a browser is listening on this code."""
+    st = _screen(code)
+    paired = time.monotonic() - st["seen"] < 15
+    if paired:
+        st["notice"], st["nseq"] = body.model_dump(exclude_none=True), st["nseq"] + 1
+    return ScreenState(code=code.upper(), year=st["year"], seq=st["seq"], paired=paired,
+                       notice=st["notice"], notice_seq=st["nseq"])
 
 
 @app.get("/health", operation_id="health", include_in_schema=False)
