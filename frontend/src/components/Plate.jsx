@@ -4,6 +4,7 @@ import {
   RadioTower, Satellite, ShieldPlus, Smartphone, Sparkles, Sprout, Stethoscope, Syringe, Telescope, TestTube, Ticket,
   Trees, TrendingDown, Waves, Wheat, Wrench, Aperture, Sun,
 } from "lucide-react";
+import PHOTOS from "../images.json";
 
 /* The subject engraved on each memory's plate, keyed by the exhibit's canonical (API) title. */
 const MOTIF = {
@@ -26,8 +27,24 @@ const MOTIF = {
 const ROMAN = [[40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
 const roman = (n) => ROMAN.reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, "");
 
-/* An engraved museum plate. `canonical` is the API title (the drawing does not change with the language). */
-export default function Plate({ id, year, canonical }) {
+/* A memory's picture: a real, freely licensed photograph printed like an archive print (sepia for the past,
+   a blue cyanotype for the future), with its credit. Without a photo: an engraved plate. */
+export default function Plate({ id, year, canonical, alt, creditLabel = "Photo" }) {
+  const photo = PHOTOS[canonical];
+  if (photo) {
+    return (
+      <>
+        <img className={"photo" + (year > 2026 ? " future" : "")} src={photo.path} alt={alt} loading="lazy" decoding="async" width="900" height="1125" />
+        <figcaption className="credit">
+          {creditLabel}: {photo.author.slice(0, 80)} · <a href={photo.license_url || photo.source} target="_blank" rel="noopener noreferrer">{photo.license}</a> · <a href={photo.source} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
+        </figcaption>
+      </>
+    );
+  }
+  return <Engraving id={id} year={year} canonical={canonical} />;
+}
+
+function Engraving({ id, year, canonical }) {
   const Icon = MOTIF[canonical] || Sun;
   const future = year > 2026;
   const ink = future ? "#26466a" : "#4a2f1a";

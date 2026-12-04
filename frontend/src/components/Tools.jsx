@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useI18n } from "../i18n";
+import { LANGS, useI18n } from "../i18n";
 
 /* One small "Aa" tab opens all settings: language, reading comfort, motion, and pairing an AI guide. */
 export default function Tools({ prefs, setPref, pairing }) {
@@ -24,8 +24,9 @@ export default function Tools({ prefs, setPref, pairing }) {
       {open && (
         <div className="a11y-panel" id="a11y-panel" role="group" aria-label={t("tools.toggle")}>
           <div className="a11y-row" role="group" aria-label={t("tools.lang")}>
-            <button type="button" lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
-            <button type="button" lang="fr" aria-pressed={lang === "fr"} onClick={() => setLang("fr")}>Français</button>
+            {LANGS.map(([code, name]) => (
+              <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => setLang(code)}>{name}</button>
+            ))}
           </div>
           <div className="a11y-row">
             <button type="button" onClick={() => size(-0.15)} aria-label={t("tools.smaller")}>A−</button>

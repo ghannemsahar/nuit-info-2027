@@ -108,7 +108,7 @@ export default function Timeline({ exhibits, rooms, prefs, speech, error, focusS
                     return (
                       <article key={e.id} className="card" aria-labelledby={`ex-${e.id}`}>
                         <p className={"stamp stamp-" + era} aria-hidden="true">{t("stamp." + era)}</p>
-                        <figure className="card-plate"><Plate id={e.id} year={e.year} canonical={e.canonical} /></figure>
+                        <figure className="card-plate"><Plate id={e.id} year={e.year} canonical={e.canonical} alt={e.image_alt} creditLabel={t("photo.credit")} /></figure>
                         <p className="card-meta">{t("ex.no")}&nbsp;{String(e.id).padStart(3, "0")} · {rooms[e.room_id]}</p>
                         <h4 id={`ex-${e.id}`}>{e.title}</h4>
                         <p className={"badge " + (real ? "badge-real" : "badge-fic")}>{t(real ? "badge.real" : "badge.fic")}</p>

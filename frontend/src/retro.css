@@ -1,0 +1,118 @@
+/* =====================================================================================
+   RETRO & ALIVE: film grain, drifting light, a silent-film title card, breathing cards.
+   Loaded last. Everything that moves stops with "Calm motion" or prefers-reduced-motion.
+   ===================================================================================== */
+
+/* ---- the welcome page: a silent-film title card (the time machine) ---- */
+html.night { --paper: #15110b; --card: #1d1810; --ink: #efe2c4; --muted: #c9b893; --line: rgba(239, 226, 196, .3); --past: #e0a95a; --now: #e07a46; --future: #efe2c4; }
+.intro { position: fixed; inset: 0; z-index: 40; background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, .55)); }
+.intro::before { content: ""; position: absolute; inset: clamp(.8rem, 2.5vw, 1.8rem); border: 4px double var(--ink); pointer-events: none; opacity: .75; }
+.intro::after { content: "✦     ✦"; position: absolute; top: clamp(1.4rem, 3.5vw, 2.6rem); left: 50%; transform: translateX(-50%); color: var(--now); letter-spacing: .5em; font-size: .9rem; white-space: pre; }
+.intro h1 { font-family: var(--display); font-weight: 400; font-style: italic; font-size: clamp(2.5rem, 7vw, 5.8rem); line-height: 1.02; letter-spacing: 0; max-width: 15ch; text-shadow: none; }
+.intro h1 em { font-style: normal; color: var(--now); }
+.intro p { font-family: var(--sans); font-style: italic; color: var(--muted); font-size: 1.12rem; }
+.intro .i-kicker { font-family: var(--mono); letter-spacing: .25em; color: var(--muted); }
+.intro .i-kicker::before, .intro .i-kicker::after { content: "———"; margin: 0 .8rem; letter-spacing: -.1em; opacity: .6; }
+.intro .btn.big { background: transparent; color: var(--ink); border: 2px dashed var(--ink); padding: 1rem 2.2rem; font-family: var(--mono); font-size: .95rem; letter-spacing: .18em; text-transform: uppercase; box-shadow: none; outline-offset: 6px; }
+.intro .btn.big:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-style: solid; }
+.lang-switch { position: absolute; z-index: 1; top: clamp(1.4rem, 3.5vw, 2.6rem); right: clamp(1.4rem, 3.5vw, 2.6rem); display: flex; gap: .35rem; }
+.lang-switch button { font-family: var(--mono); background: var(--paper); color: var(--ink); }
+
+/* ---- living background: film grain on top of everything, warm light drifting under the paper ---- */
+body::before {
+  content: ""; position: fixed; inset: -50%; z-index: 100; pointer-events: none; opacity: .09;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .13  0 0 0 0 .05  0 0 0 1.6 -.35'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain .9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40vmax 30vmax at 15% 20%, rgba(214, 140, 70, .22), transparent 70%),
+    radial-gradient(35vmax 28vmax at 85% 75%, rgba(170, 70, 50, .14), transparent 70%),
+    radial-gradient(30vmax 25vmax at 70% 10%, rgba(60, 100, 140, .10), transparent 70%);
+  animation: leak 26s ease-in-out infinite alternate;
+}
+@keyframes leak { from { transform: translate(-3%, -2%) scale(1); } to { transform: translate(3%, 3%) scale(1.08); } }
+html.night body::after { opacity: .5; }
+
+/* ---- the Anno counter: fixed width, so changing digits can no longer make it jump ---- */
+.counter { left: 50%; transform: none; margin-left: -6rem; width: 12rem; text-align: center; white-space: nowrap; }
+.counter span { display: inline-block; width: 4.2ch; text-align: left; }
+@media (max-width: 900px) { .counter { left: .6rem; margin-left: 0; width: 9.6rem; } }
+
+/* ---- bigger cards: the timeline uses more of the screen, the picture is larger ---- */
+.tl-line-wrap { max-width: 94rem; }
+.stop { grid-template-columns: 1fr 7rem 1fr; }
+.card { grid-template-columns: 14rem 1fr; column-gap: 1.4rem; padding: 2.9rem 1.6rem 1.6rem; }
+.card h4 { font-size: clamp(1.45rem, 2.1vw, 1.95rem); }
+.card .text { font-size: 1.06rem; }
+.card::after { width: .9rem; }
+.stop.left .card::after { right: calc(-.9rem - 1.5px); }
+.stop.right .card::after { left: calc(-.9rem - 1.5px); }
+@media (max-width: 1100px) { .card { grid-template-columns: 10.5rem 1fr; } }
+@media (max-width: 900px) {
+  .stop { grid-template-columns: 3.4rem 1fr; }
+  .card { grid-template-columns: 1fr; }
+  .card .card-plate { width: min(100%, 17rem); }
+  .stop.left .card::after, .stop.right .card::after { left: calc(-.6rem - 1.5px); right: auto; width: .6rem; }
+}
+
+/* ---- real photographs, printed like old archive prints ---- */
+.card-plate { margin: 0; }
+.photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #e9dcc0;
+  border: 7px solid #fbf7ee; outline: 1px solid var(--line); box-shadow: 2px 3px 0 rgba(42, 29, 18, .35);
+  filter: sepia(.6) contrast(1.06) saturate(.75); }
+.photo.future { filter: grayscale(1) sepia(1) hue-rotate(178deg) saturate(1.5) brightness(.93) contrast(1.05); } /* a cyanotype: blue, from the future */
+.credit { margin: .35rem 0 0; font-family: var(--mono); font-size: .58rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.credit a { color: inherit; }
+
+/* ---- cards breathe a little, and lift when you point at them ---- */
+.card { animation: breathe 7s ease-in-out infinite; transition: translate .25s ease, box-shadow .25s ease; }
+.stop:nth-of-type(3n) .card { animation-duration: 8.5s; animation-delay: -2s; }
+.stop:nth-of-type(3n+1) .card { animation-duration: 7.6s; animation-delay: -4.5s; }
+.stop.right .card { animation-name: breathe-r; }
+@keyframes breathe { 0%, 100% { transform: translateY(0) rotate(-.22deg); } 50% { transform: translateY(-5px) rotate(.18deg); } }
+@keyframes breathe-r { 0%, 100% { transform: translateY(-3px) rotate(.2deg); } 50% { transform: translateY(2px) rotate(-.2deg); } }
+.card:hover, .card:focus-within { translate: 0 -6px; box-shadow: 9px 9px 0 var(--ink); }
+.stop.on .node { box-shadow: 0 0 0 6px var(--paper), 0 0 0 7.5px var(--ink); }
+
+/* ---- calm & reduced motion: everything holds still ---- */
+html.calm body::before, html.calm body::after, html.calm .card { animation: none; }
+@media (prefers-reduced-motion: reduce) { body::before, body::after, .card { animation: none; } }
+
+/* ---- high contrast: plain black on white, no textures, no tints ---- */
+html.hc body { background: #fff; color: #000; }
+html.hc body::before, html.hc body::after { display: none; }
+html.hc.night body { background: #000; }
+html.hc.night { --paper: #000; --card: #000; --ink: #fff; --muted: #fff; --line: #fff; --now: #fff; }
+html.hc .photo { filter: none; }
+html.hc .card { animation: none; }
+html.hc .stamp, html.hc .badge { opacity: 1; }
+
+/* ---- Arabic: Amiri (a classic naskh) and no letter-spacing, which would break the joined letters ---- */
+html[lang="ar"] { --display: "Amiri", "Libre Caslon Display", serif; --sans: "Amiri", "Libre Caslon Text", serif; }
+html[lang="ar"] body { font-size: 1.08em; }
+html[lang="ar"] :is(.kicker, .meta, .card-meta, .stamp, .badge, .tl-cue, .btn, .counter, .i-kicker, .room-kind, .all-title) { letter-spacing: 0; text-transform: none; }
+html[lang="ar"] :is(.card-meta, .stamp, .badge, .tl-cue, .btn, .i-kicker, .room-kind) { font-family: "Amiri", serif; font-size: .9rem; }
+
+/* ---- right-to-left: mirror the timeline and the fixed controls ---- */
+[dir="rtl"] .stop.left .card::after { right: auto; left: calc(-.9rem - 1.5px); }
+[dir="rtl"] .stop.right .card::after { left: auto; right: calc(-.9rem - 1.5px); }
+[dir="rtl"] .stamp { right: auto; left: .9rem; transform: rotate(4deg); }
+[dir="rtl"] .lang-switch { right: auto; left: clamp(1.4rem, 3.5vw, 2.6rem); }
+[dir="rtl"] .a11y { right: auto; left: 0; flex-direction: row; }
+[dir="rtl"] .a11y-toggle { border-right: 1.5px solid var(--ink); border-left: 0; }
+[dir="rtl"] .card .text.plain { border-left: 0; border-right: 4px solid var(--now); padding-left: 0; padding-right: .8rem; }
+[dir="rtl"] .counter span { text-align: right; }
+@media (max-width: 900px) {
+  [dir="rtl"] .tl-line { left: auto; right: 1.6rem; }
+  [dir="rtl"] .stop.left .card::after, [dir="rtl"] .stop.right .card::after { left: auto; right: calc(-.6rem - 1.5px); }
+  [dir="rtl"] .decade { text-align: right; padding-left: 0; padding-right: 3.4rem; }
+  [dir="rtl"] .threshold { margin: 3rem 3.4rem 3rem 0; }
+  [dir="rtl"] .counter { left: auto; right: .6rem; }
+  [dir="rtl"] .a11y { left: .8rem; right: auto; }
+}

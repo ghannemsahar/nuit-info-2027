@@ -8,6 +8,12 @@ from sqlalchemy import func, select
 
 from models import Base, Exhibit, Letter, Room, SessionLocal, Tour, engine
 
+# Photos downloaded by tools/fetch_images.py (freely licensed, from Wikimedia Commons): title -> {path, author, license...}
+import json
+from pathlib import Path
+_IMAGES = Path(__file__).with_name("images.json")
+PHOTOS = json.loads(_IMAGES.read_text(encoding="utf-8")) if _IMAGES.exists() else {}
+
 # (name, theme, kind, open_until_days, description, [exhibits])
 # exhibit = (title, year, summary, easy_read, alt, tags)
 ROOMS = [
@@ -169,7 +175,7 @@ def seed(reset: bool = True) -> None:
         for title, year, summary, easy, alt, tags in exhibits + EXTRA.get(name, []):
             ex = Exhibit(room_id=room.id, title=title, year=year, summary=summary,
                          easy_read=easy, image_alt=alt, tags=tags,
-                         image_url="")  # the website draws an engraved plate for each memory
+                         image_url=PHOTOS.get(title, {}).get("path", ""))  # empty: the website draws an engraved plate
             db.add(ex)
             db.flush()
             ids[title] = ex.id

@@ -1,5 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { FR_EXHIBITS, FR_ROOMS, TOUR_TITLES } from "./content-fr";
+import { AR_EXHIBITS, AR_ROOMS, AR_TOURS } from "./content-ar";
+import { AR } from "./i18n-ar";
+
+export const LANGS = [["en", "English", "EN"], ["fr", "Français", "FR"], ["ar", "العربية", "ع"]];
 
 export const NEEDS = ["wheelchair", "audio_described", "sign_language", "easy_read", "quiet"];
 
@@ -74,6 +78,7 @@ const D = {
     "toast.letter": "Your AI guide pinned a letter to the wall.",
     "foot.text": "Everything here was brought back from 2046. Memories after 2026 are souvenirs from the future.",
     "foot.top": "↑ Return to 2026",
+    "photo.credit": "Photo",
   },
   fr: {
     skip: "Aller aux salles et à la liste complète des souvenirs",
@@ -145,34 +150,37 @@ const D = {
     "toast.letter": "Votre guide IA a épinglé une lettre au mur.",
     "foot.text": "Tout ceci a été rapporté de 2046. Les souvenirs après 2026 sont des souvenirs du futur.",
     "foot.top": "↑ Retour en 2026",
+    "photo.credit": "Photo",
   },
+  ar: AR,
 };
 
 const Ctx = createContext(null);
 const initial = () => {
-  try { const v = localStorage.getItem("lang"); if (v === "fr" || v === "en") return v; } catch { /* blocked */ }
-  return (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
+  try { const v = localStorage.getItem("lang"); if (["en", "fr", "ar"].includes(v)) return v; } catch { /* blocked */ }
+  const nav = (navigator.language || "en").toLowerCase();
+  return nav.startsWith("fr") ? "fr" : nav.startsWith("ar") ? "ar" : "en";
 };
 
 export function I18nProvider({ children }) {
   const [lang, setLangState] = useState(initial);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; }, [lang]);
   const setLang = useCallback((l) => { setLangState(l); try { localStorage.setItem("lang", l); } catch { /* ignore */ } }, []);
 
   const value = useMemo(() => {
     const t = (key, vars = {}) => (D[lang][key] ?? D.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
     const loc = {
       exhibit: (e) => {
-        const f = lang === "fr" && FR_EXHIBITS[e.title];
+        const f = (lang === "fr" && FR_EXHIBITS[e.title]) || (lang === "ar" && AR_EXHIBITS[e.title]);
         return f ? { ...e, title: f[0], summary: f[1], easy_read: e.easy_read ? f[2] : e.easy_read, image_alt: f[3] } : e;
       },
       room: (r) => {
-        const f = lang === "fr" && FR_ROOMS[r.name];
+        const f = (lang === "fr" && FR_ROOMS[r.name]) || (lang === "ar" && AR_ROOMS[r.name]);
         return f ? { ...r, name: f[0], description: f[1] } : r;
       },
-      tour: (title) => TOUR_TITLES[lang]?.[title] ?? title,
+      tour: (title) => (lang === "ar" ? AR_TOURS[title] : TOUR_TITLES[lang]?.[title]) ?? title,
     };
-    const locale = lang === "fr" ? "fr-FR" : "en-GB";
+    const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar" : "en-GB";
     return { lang, setLang, t, loc, locale };
   }, [lang, setLang]);
 
