@@ -28,14 +28,16 @@ def first_tour(**params):
 
 def test_health_and_rooms():
     assert client.get("/health").json()["ok"] is True
-    assert len(client.get("/rooms").json()) == 5
+    assert len(client.get("/rooms").json()) == 6
 
 
 def test_travel_to_year_with_and_without_memory():
     d = client.get("/years/2033").json()
     assert d["era"] == "future" and d["memories"]
-    empty = client.get("/years/2007").json()
-    assert empty["memories"] == [] and empty["next"]["year"] == 2011
+    years = {e["year"] for e in client.get("/exhibits").json()}
+    assert years == set(range(2006, 2047))  # every year has at least one memory
+    edge = client.get("/years/2006").json()
+    assert edge["previous"] is None and edge["next"]["year"] == 2007
     assert client.get("/years/1999").status_code == 422
 
 

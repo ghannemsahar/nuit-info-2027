@@ -40,7 +40,7 @@ How to guide:
   tours; never assume. Needs: wheelchair, audio_described, sign_language, easy_read, quiet.
 - Prefer plan_visit for "what should I see / I have an hour"; travel_to_year for "what happened in 2038";
   search_exhibits for topics. Offer plain language (easy_read=true) whenever text seems too hard.
-- Memories after 2026 are souvenirs from the future: say so. Everything in the museum is fictional.
+- Memories after 2026 are souvenirs from the future: say so. Memories tagged 'history' are real, documented events; the others are imagined.
 - Writing tools (book_tour, cancel_booking, write_letter) change real data. Read the details back, get an explicit
   yes from the visitor, and only then confirm. If a tool answers needs_confirmation, ask the visitor, then call
   it again with confirmed=true and identical arguments.
@@ -248,8 +248,9 @@ def build_server(client: httpx.AsyncClient, embedded: bool = False) -> FastMCP:
     @mcp.resource("museum://about", mime_type="text/markdown")
     def about() -> str:
         """What this museum is."""
-        return ("# Museum of Humanity 2006-2046\nCurated by someone who just came back from 2046. Five themed rooms, twenty "
-                "memories of what humanity got right (all fictional), guided tours that state their accessibility, and a wall "
+        return ("# Museum of Humanity 2006-2046\nCurated by someone who just came back from 2046. Six themed rooms and 44 "
+                "memories of what humanity got right, one or more for every year from 2006 to 2046 (those tagged 'history' are "
+                "real, documented events; the others are imagined), guided tours that state their accessibility, and a wall "
                 "of letters to 2046. Memories after 2026 are souvenirs from the future.")
 
     @mcp.resource("museum://accessibility", mime_type="text/markdown")

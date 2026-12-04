@@ -66,7 +66,71 @@ ROOMS = [
         ("A Jar of 2046 Rain", 2046, "Rain collected on the day the curator returned. It is clean enough to drink, and was labelled as such.",
          "A jar of rain from 2046. The water is clean enough to drink.", "A glass jar of clear water with a handwritten label.", ["unusual", "water"]),
      ]),
+    ("The Common Good", "society", "permanent", None,
+     "Rescues, agreements and ideas that brought people together.", [
+        ("Small Loans, Big Change", 2006, "The Nobel Peace Prize goes to Muhammad Yunus and the Grameen Bank for microcredit: small loans that let millions of people, mostly women, start a business.",
+         "A bank lends very small amounts of money to poor people so they can start working. It wins a big prize.", "A woman at a market stall counting coins beside baskets of vegetables.", ["society", "work", "history"]),
+        ("Thirty-Three Come Home", 2010, "After 69 days trapped about 700 metres underground, 33 Chilean miners are lifted out one by one in a narrow capsule, all alive.",
+         "33 miners are stuck deep under the ground for 69 days. They are all rescued alive.", "A narrow metal rescue capsule hanging above a hole in the ground.", ["rescue", "cooperation", "history"]),
+        ("The Library of Things", 2025, "Neighbourhood libraries start lending drills, tents and sewing machines as easily as books, so fewer things are bought and thrown away.",
+         "Libraries lend tools and machines, not only books.", "Library shelves holding a drill, a tent and a sewing machine.", ["society", "sharing"]),
+        ("A Year Without Famine", 2039, "For the first full year on record, no region on Earth is declared in famine.",
+         "For a whole year, no country has a famine.", "A wheat field at harvest, with people carrying baskets.", ["food", "milestone"]),
+     ]),
 ]
+
+# More memories, so that every year from 2006 to 2046 has at least one.
+# Exhibits tagged "history" are documented, real events; the others are the curator's souvenirs (fiction).
+EXTRA = {
+    "Hall of Healing": [
+        ("Medicine Written in Genes", 2017, "The first gene therapies are approved in the United States, including one that restores sight to people with an inherited form of blindness.",
+         "Doctors can now treat some illnesses by repairing genes. One treatment helps some blind people see again.", "A doctor shining a small light into a patient's eye.", ["medicine", "genetics", "history"]),
+        ("Vaccines in Record Time", 2020, "New mRNA vaccines against COVID-19 are developed, tested and approved in less than a year, a speed never seen before.",
+         "Scientists make a new kind of vaccine in less than one year. It protects people from a dangerous virus.", "Rows of small glass vaccine bottles on a laboratory tray.", ["medicine", "vaccines", "history"]),
+        ("Clean Cooking for All", 2030, "Clean stoves reach every home that still cooked over smoky fires, ending one of the world's biggest causes of indoor pollution.",
+         "Every family gets a stove without smoke. The air inside homes is clean.", "A family cooking on a small clean stove in a bright kitchen.", ["health", "energy", "access"]),
+        ("The Pocket Doctor", 2036, "A free medical assistant that speaks every language helps nurses in remote clinics check symptoms and reach specialists.",
+         "A free helper on a phone helps nurses far away talk to doctors.", "A nurse showing a tablet to an elderly man on a porch.", ["medicine", "access"]),
+    ],
+    "Climate Gallery": [
+        ("A Burger Grown in a Lab", 2013, "The first burger made from cells grown in a laboratory is cooked and tasted in London, opening a path to meat without farms.",
+         "Scientists grow meat from cells, without animals. People taste the first burger.", "A burger patty in a frying pan in front of laboratory glassware.", ["food", "science", "history"]),
+        ("The Paris Agreement", 2015, "Nearly every country agrees in Paris to limit global warming: the first climate deal adopted by almost the whole world.",
+         "Almost all countries agree to work together so the Earth does not get too hot.", "Delegates on their feet, applauding in a large conference hall.", ["cooperation", "milestone", "history"]),
+        ("A Treaty for the High Seas", 2023, "Countries agree on the first treaty to protect life in the high seas, the ocean beyond any nation's waters.",
+         "Countries agree to protect the open sea, far from every coast.", "A whale's tail rising out of the open blue ocean.", ["water", "nature", "cooperation", "history"]),
+        ("The Quiet Bus", 2028, "Electric buses outnumber diesel ones in cities across the continent, and city centres become noticeably quieter.",
+         "Most city buses are electric now. The streets are quieter.", "A green electric bus at a stop, with children waving.", ["transport", "cities", "energy"]),
+        ("Sea Gardens", 2034, "Seaweed farms along the coasts absorb carbon, feed animals and give fishing towns new work.",
+         "People grow seaweed in the sea. It cleans the air and creates jobs.", "Long lines of floats in the sea, with seaweed growing below.", ["water", "nature", "work"]),
+        ("Water from the Sun", 2042, "Solar-powered plants turn seawater into drinking water for desert cities at a price everyone can pay.",
+         "The sun's energy turns sea water into drinking water for cities in the desert.", "Rows of solar panels beside a white water plant by the sea.", ["water", "energy"]),
+    ],
+    "Orbit & Beyond": [
+        ("The Great Ring Switches On", 2008, "The Large Hadron Collider, a 27-kilometre ring built by thousands of scientists from many countries, sends its first beams around.",
+         "Scientists from many countries build a giant ring under the ground to study the smallest pieces of matter.", "A long tunnel with a huge pipe curving into the distance.", ["science", "cooperation", "history"]),
+        ("A Telescope Hunting Planets", 2009, "The Kepler space telescope is launched to search for planets around other stars. It goes on to find thousands.",
+         "A telescope goes to space to look for planets around other suns. It finds thousands.", "A telescope floating in space in front of a field of stars.", ["space", "science", "history"]),
+        ("The Missing Particle", 2012, "Physicists at CERN announce the discovery of the Higgs boson, the particle predicted almost fifty years earlier.",
+         "Scientists find a tiny particle they had been looking for since 1964.", "Bright lines of particles bursting out from a single point.", ["science", "milestone", "history"]),
+        ("Landing on a Comet", 2014, "The Philae lander touches down on a comet hundreds of millions of kilometres from Earth, a first in history.",
+         "A small robot lands on a comet, very far from Earth. Nobody had done it before.", "A small three-legged robot standing on a dark, rocky comet.", ["space", "robots", "history"]),
+        ("Hearing Space Ripple", 2016, "Scientists announce the first direct detection of gravitational waves: ripples in space from two black holes that collided more than a billion years ago.",
+         "Scientists detect tiny waves in space for the first time. They come from two black holes that crashed together long ago.", "Two dark circles spiralling together, sending rings outward.", ["space", "science", "history"]),
+        ("The First Picture of a Black Hole", 2019, "A network of radio telescopes as wide as the Earth produces the first image of a black hole, at the heart of the galaxy M87.",
+         "Telescopes all over the world work together to take the first picture of a black hole.", "A glowing orange ring around a dark centre.", ["space", "cooperation", "history"]),
+        ("First Flight on Another Planet", 2021, "Ingenuity, a small helicopter weighing less than two kilograms, makes the first powered flight on Mars.",
+         "A tiny helicopter flies on Mars. It is the first flight on another planet.", "A small helicopter with long rotor blades standing on red ground.", ["space", "robots", "history"]),
+        ("The Deepest Look into Space", 2022, "The James Webb Space Telescope sends its first images, showing galaxies whose light left them more than 13 billion years ago.",
+         "A new space telescope sends its first photos. They show very old, very far galaxies.", "A deep field of thousands of tiny galaxies of every colour.", ["space", "science", "history"]),
+    ],
+    "Digital Commons": [
+        ("The Internet in Your Pocket", 2007, "Touchscreen smartphones put the web, maps and messages in a pocket, and soon reach billions of people around the world.",
+         "Phones with touch screens put the internet in your pocket.", "A hand holding an early touchscreen phone showing a map.", ["web", "access", "history"]),
+        ("The Language Garden", 2044, "The last thousand endangered languages are recorded and taught by their own speakers in a shared, open archive.",
+         "People save old languages by recording them. Anyone can learn them online.", "An elderly woman speaking into a microphone while children listen.", ["language", "culture"]),
+    ],
+}
 
 # (title, language, accessibility, days_from_now, hour, capacity, exhibit titles in order)
 TOURS = [
@@ -102,10 +166,10 @@ def seed(reset: bool = True) -> None:
                     open_until=date.today() + timedelta(days=days) if days else None)
         db.add(room)
         db.flush()
-        for title, year, summary, easy, alt, tags in exhibits:
+        for title, year, summary, easy, alt, tags in exhibits + EXTRA.get(name, []):
             ex = Exhibit(room_id=room.id, title=title, year=year, summary=summary,
                          easy_read=easy, image_alt=alt, tags=tags,
-                         image_url=f"/static/img/{title.lower().replace(' ', '-')}.jpg")
+                         image_url="")  # the website draws an engraved plate for each memory
             db.add(ex)
             db.flush()
             ids[title] = ex.id

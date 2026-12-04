@@ -1,6 +1,6 @@
 # What Went Right — Le musée des réussites de l'Humanité, 2006 → 2046
 
-> *« Je reviens de 2046. »* Un musée commenté par un voyageur du temps : cinq salles, vingt souvenirs de ce que nous avons réussi,
+> *« Je reviens de 2046. »* Un musée commenté par un voyageur du temps : six salles, 44 souvenirs (un pour chaque année de 2006 à 2046) de ce que nous avons réussi,
 > des visites guidées, un mur de lettres — **ouvert à toutes et tous** — et un **serveur MCP** pour qu'une IA le visite avec vous.
 >
 > *EN: a museum of humanity's successes curated by someone just back from 2046. Accessible by design, with an MCP server so an AI assistant can use the site like a real visitor.*
@@ -8,14 +8,14 @@
 Projet de la Nuit de l'Info 2026 — sujet national « Musée des réussites » + défi Cyberg « IA qu'à demander » (MCP).
 
 ## Le site
-- **Voyager dans le temps** : curseur au bord droit de l'écran = futur, bord gauche = passé ; ou glisser le cadran ; ou flèches du clavier.
+- **Voyager dans le temps en défilant** : la page est une frise de 2006 à 2046 ; une frise verticale fixée à gauche montre l'année en cours et permet de sauter à n'importe quel souvenir.
 - **Accessibilité d'abord** : vrai curseur natif (clavier, lecteurs d'écran), texte **en langage simple**, **lecture à voix haute**, descriptions d'images visibles,
   contraste élevé, taille du texte, **mouvement réduit** (suit aussi `prefers-reduced-motion`), lien d'évitement, formulaires étiquetés.
 - **Français / English** : bouton FR/EN dès l'écran d'entrée (et dans Réglages) ; tout le contenu est traduit.
 - **Préparer ma visite** : temps, centre d'intérêt et besoins → parcours + visites guidées compatibles (même moteur que l'outil MCP `plan_visit`).
 - **Visites guidées** qui déclarent précisément leur accessibilité (fauteuil, audiodescription, LSF, langage simple, calme) ; la réservation refuse une visite incompatible.
 - **Mur des espoirs** : chacun épingle une lettre à 2046.
-- Tout est fictif : un 2006–2046 imaginé ; les souvenirs après 2026 sont des souvenirs du futur.
+- Les souvenirs marqués « Fait historique » sont de vrais événements documentés (2006–2023) ; les autres sont des souvenirs imaginés par le conservateur, et tout ce qui suit 2026 vient du futur.
 
 ## Le serveur MCP — le Conservateur
 14 outils, 6 ressources, 4 prompts, **servi en ligne par le même serveur que le site** (`/mcp`, transport HTTP) :
@@ -70,4 +70,4 @@ prototype-plain/   premier prototype HTML (archive)
 
 ## Limites assumées (une nuit)
 Pas de comptes (le code de réservation est le seul identifiant), messages d'erreur du serveur en anglais,
-illustrations générées au lieu de vraies œuvres, pas de paiement.
+planches gravées (illustrations vectorielles) plutôt que des photos, pas de paiement.

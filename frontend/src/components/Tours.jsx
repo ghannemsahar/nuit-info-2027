@@ -3,7 +3,7 @@ import { NEEDS, useI18n } from "../i18n";
 import { getPlan, getTours } from "../api";
 import Booking from "./Booking.jsx";
 
-const THEMES = ["health", "climate", "space", "digital", "unusual"];
+const THEMES = ["health", "climate", "space", "digital", "society", "unusual"];
 
 export default function Tours({ onJump }) {
   const { t, loc, locale } = useI18n();

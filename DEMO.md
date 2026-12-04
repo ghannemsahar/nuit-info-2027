@@ -3,11 +3,11 @@
 **Avant** : site déployé sur Railway (ouvrez `/health` 1 min avant), client MCP branché sur `https://<site>/mcp`, fenêtre ≥ 1280 px.
 
 ## 1. L'accroche (20 s)
-Page d'accueil : *« Je reviens de 2046. »* → **Enter the time machine** (les étoiles filent). Curseur au bord droit : les années défilent.
+Page d'accueil : *« Je reviens de 2046. »* → **Enter the time machine** (les étoiles filent). **Faites défiler** : on voyage de 2006 à 2046, l'aiguille de la frise à gauche suit l'année, les étoiles filent plus vite si on défile vite. Passage de **« Vous quittez 2026 »** : on entre dans le futur.
 « Un musée des réussites de l'Humanité, 2006–2046, commenté par quelqu'un qui y est allé. »
 
 ## 2. Ouvert à tous (30 s)
-**Aa** → *Plain language* (texte simple), *Calm motion*, taille du texte. Clavier seul : flèches sur le cadran. « Le curseur est le plus ludique, jamais le seul chemin. »
+**Aa** → *Plain language* (texte simple), *Calm motion*, taille du texte. Clavier seul : Tab sur les points de la frise, Entrée pour sauter à un souvenir. Bouton **FR/EN**. « Défiler, cliquer ou tabuler : chaque chemin mène au même musée. »
 
 ## 3. Le waouh : l'IA pilote votre écran (60 s)
 1. **Aa → Pair an AI guide** : un code s'affiche (ex. `NFS7`).

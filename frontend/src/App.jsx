@@ -1,39 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { time } from "./engine";
+import { scrollToYear } from "./scrollToYear";
 import { getExhibits, getRooms } from "./api";
 import { usePairing, usePrefs, useSpeech } from "./hooks";
 import { useI18n } from "./i18n";
 import Intro from "./components/Intro.jsx";
 import Tools from "./components/Tools.jsx";
-import Hero from "./components/Hero.jsx";
+import Timeline from "./components/Timeline.jsx";
 import Rooms from "./components/Rooms.jsx";
 import Tours from "./components/Tours.jsx";
 import Letters from "./components/Letters.jsx";
 import Starfield from "./components/Starfield.jsx";
 
-/* Scroll animation, kept to one gentle idea: each section rises into place as it arrives. */
-function useScrollFx(ready, calm) {
-  useEffect(() => {
-    if (!ready || calm) return;
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.set(".reveal", { opacity: 0, y: 28 });
-      ScrollTrigger.batch(".reveal", {
-        start: "top 90%", once: true,
-        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out", overwrite: true }),
-      });
-    });
-    return () => mm.revert();
-  }, [ready, calm]);
-}
-
 export default function App() {
   const { t, loc } = useI18n();
   const [prefs, setPref] = usePrefs();
   const [data, setData] = useState({ rooms: [], exhibits: [], ready: false, error: "" });
-  const [jump, setJump] = useState(null);
   const [toast, setToast] = useState("");
   const speech = useSpeech();
 
@@ -43,13 +25,10 @@ export default function App() {
       .catch((e) => setData((d) => ({ ...d, error: e.message })));
   }, []);
 
-  const exhibits = useMemo(() => data.exhibits.map(loc.exhibit), [data.exhibits, loc]);
+  const exhibits = useMemo(() => data.exhibits.map((e) => ({ ...loc.exhibit(e), canonical: e.title })), [data.exhibits, loc]);
   const roomName = useMemo(() => Object.fromEntries(data.rooms.map((r) => [r.id, loc.room(r).name])), [data.rooms, loc]);
 
-  const onJump = useCallback((year) => {
-    setJump({ year, n: Date.now() });
-    window.scrollTo({ top: 0, behavior: prefs.calm ? "auto" : "smooth" });
-  }, [prefs.calm]);
+  const onJump = useCallback((year) => scrollToYear(year, { calm: prefs.calm }), [prefs.calm]);
 
   /* What the visitor's AI guide does through MCP shows up here, in their own words. */
   const onPair = useCallback((ev) => {
@@ -73,21 +52,19 @@ export default function App() {
   const [byKeyboard, setByKeyboard] = useState(false);
   const enter = (ev) => { time.burst = 4; setByKeyboard(ev.detail === 0); setPhase("leaving"); }; // detail 0 = Enter/Space, not a click
   const gone = useCallback(() => setPhase("in"), []);
-  useScrollFx(data.ready && entered, prefs.calm);
+  // the time machine is night and stars; the museum you arrive in is a paper archive
+  useEffect(() => { document.documentElement.classList.toggle("night", phase !== "in"); }, [phase]);
 
   return (
     <div className="app">
-      <Starfield calm={prefs.calm} />
+      {phase !== "in" && <Starfield calm={prefs.calm} />}
       {phase !== "in" && <Intro leaving={phase === "leaving"} onEnter={enter} onGone={gone} />}
       {entered && (
         <>
           <a className="skip" href="#rooms">{t("skip")}</a>
           <Tools prefs={prefs} setPref={setPref} pairing={pairing} />
           <main>
-            <Hero exhibits={exhibits} rooms={roomName} prefs={prefs} jump={jump} speech={speech} error={data.error} focusRuler={byKeyboard} />
-            <section className="note reveal" aria-label={t("note.aria")}>
-              <p className="note-text">{t("note.text")}</p>
-            </section>
+            <Timeline exhibits={exhibits} rooms={roomName} prefs={prefs} speech={speech} error={data.error} focusStart={byKeyboard} />
             {data.ready && <Rooms rooms={data.rooms} exhibits={exhibits} onJump={onJump} />}
             <Tours onJump={onJump} />
             <Letters />

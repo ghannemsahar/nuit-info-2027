@@ -1,0 +1,116 @@
+/* =====================================================================================
+   OLD SCHOOL: a paper archive with a classic history-book timeline down the middle.
+   Loaded after styles.css, so it wins.
+   ===================================================================================== */
+:root {
+  --paper: #f2e8d5; --card: #faf5ea; --ink: #2a1d12; --muted: #66553f;
+  --line: rgba(42, 29, 18, .28); --stem: rgba(42, 29, 18, .7);
+  --past: #8a5a2b; --now: #a3361d; --future: #2c5378;
+  --display: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
+  --sans: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+}
+/* the time machine (entrance) stays night and stars */
+html.night { --paper: #0d0f14; --card: #14171e; --ink: #f4ecdc; --muted: #bdb8ac; --line: rgba(244,236,220,.26); --past: #e3a63a; --now: #ee6a3c; --future: #f3e8cf; }
+html.hc { --paper: #fff; --card: #fff; --ink: #000; --muted: #000; --line: #000; --stem: #000; --past: #000; --now: #000; --future: #000; }
+body { background: var(--paper); background-image: radial-gradient(ellipse at center, transparent 55%, rgba(110, 80, 40, .14)); background-attachment: fixed; }
+html.night body, html.hc body { background-image: none; }
+h1, h2, h3, h4 { font-weight: 400; }
+.lead, .hint { color: var(--muted); }
+
+.btn { background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; font-family: var(--mono); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+.btn:hover:not(:disabled) { background: var(--now); border-color: var(--now); color: #fff; box-shadow: none; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn.ghost:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+dialog { background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+dialog input:not([type=checkbox]), .letter-form textarea, .letter-form input, .plan select { background: #fff; color: var(--ink); border-color: var(--ink); }
+.a11y-toggle, .a11y-panel { background: var(--card); }
+.note-card { background: repeating-linear-gradient(var(--card) 0 1.55rem, rgba(44, 83, 120, .2) 1.55rem calc(1.55rem + 1px)); color: var(--ink); border: 1px solid var(--line); box-shadow: 3px 3px 0 var(--line); }
+.note-card small { color: var(--muted); }
+.tour, .plan { background: var(--card); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.toast { background: var(--ink); color: var(--paper); border-left-color: var(--now); }
+
+/* ---- the counter: an "Anno" plaque in the corner while you travel ---- */
+.counter { position: fixed; z-index: 15; top: 1rem; left: 1rem; margin: 0; font-family: var(--mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  background: var(--card); border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: .3rem .75rem; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.counter.on { opacity: 1; visibility: visible; }
+.counter span { margin-left: .35rem; font-family: var(--display); font-size: 1.7rem; letter-spacing: 0; color: var(--accent); vertical-align: -.2em; font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---- title page ---- */
+.tl { position: relative; padding: 0 var(--pad); }
+.tl-head { min-height: 100svh; max-width: 54rem; margin: 0 auto; padding: 4rem 0; display: grid; align-content: center; justify-items: center; text-align: center; gap: 1.3rem; }
+.tl-head .kicker { font-size: .75rem; letter-spacing: .22em; }
+.tl-head .kicker::before, .tl-head .kicker::after { content: "———"; margin: 0 .8rem; letter-spacing: -.1em; opacity: .6; }
+.tl-head .title { font-family: var(--display); font-size: clamp(3.4rem, 10.5vw, 9rem); line-height: .92; letter-spacing: -.01em; }
+.tl-head .title em { color: var(--now); }
+.tl-lead { margin: 0; max-width: 38rem; font-family: var(--sans); font-style: italic; font-size: clamp(1.08rem, 1.7vw, 1.3rem); line-height: 1.65; color: var(--ink); }
+.tl-cue { margin: .8rem 0 0; font-family: var(--mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--now); }
+
+/* ---- the line down the middle, filling with ink as you travel ---- */
+.tl-line-wrap { position: relative; max-width: 76rem; margin: 0 auto; padding: 1rem 0 2rem; }
+.tl-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--line); }
+.tl-fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: var(--ink); }
+.decade { position: relative; z-index: 1; margin: 3.5rem 0 2.5rem; text-align: center; font-family: var(--display); font-size: clamp(1.5rem, 2.8vw, 2.3rem); }
+.decade span { display: inline-block; padding: .25rem 1.3rem; background: var(--card); border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+
+/* ---- one year = one node on the line + its card(s) on alternating sides ---- */
+.stop { position: relative; display: grid; grid-template-columns: 1fr 8rem 1fr; align-items: start; align-content: start; gap: 0; margin: 0 0 2.75rem; padding: 0; min-height: 0; max-width: none; opacity: 1; }
+.stop .node { grid-column: 2; grid-row: 1; justify-self: center; position: relative; z-index: 1; margin: 1rem 0 0; width: 5.2rem; height: 5.2rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--paper); border: 2px solid var(--ink); font-family: var(--display); font-size: 1.4rem; line-height: 1; transition: background .25s, color .25s; }
+.stop .node:focus { outline: none; }
+.stop .node:focus-visible { outline: 3px solid var(--now); outline-offset: 4px; }
+.stop.on .node { background: var(--ink); color: var(--paper); }
+.stop .cards { grid-row: 1; display: grid; gap: 1.5rem; }
+.stop.left .cards { grid-column: 1; }
+.stop.right .cards { grid-column: 3; }
+
+.card { position: relative; background: var(--card); border: 1.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 2.4rem 1.4rem 1.4rem;
+  display: grid; grid-template-columns: 9rem 1fr; column-gap: 1.2rem; row-gap: .55rem; align-content: start; justify-items: start; }
+.card > * { grid-column: 2; }
+.card .card-plate { grid-column: 1; grid-row: 1 / span 6; margin: 0; width: 100%; }
+.plate { display: block; width: 100%; height: auto; }
+.card::after { content: ""; position: absolute; top: 3.55rem; width: 1.4rem; height: 2px; background: var(--ink); }
+.stop.left .card::after { right: calc(-1.4rem - 1.5px); }
+.stop.right .card::after { left: calc(-1.4rem - 1.5px); }
+.stop .cards .card:not(:first-child)::after { display: none; }
+.stamp { position: absolute; top: .75rem; right: .9rem; margin: 0; font-family: var(--mono); font-weight: 700; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase;
+  padding: .15rem .5rem; border: 3px double currentColor; transform: rotate(-4deg); opacity: .85; }
+.stamp-past { color: var(--past); }
+.stamp-now { color: var(--now); }
+.stamp-future { color: var(--future); }
+.card-meta { margin: 0; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.card h4 { margin: 0; font-family: var(--display); font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.12; }
+.badge { margin: 0; font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; padding: .05rem .45rem; border: 1px solid currentColor; }
+.badge-real { color: var(--now); }
+.badge-fic { color: var(--muted); }
+.card .text { margin: 0; font-size: 1rem; line-height: 1.6; }
+.card .text.plain { font-size: 1.12rem; border-left: 4px solid var(--now); padding-left: .8rem; }
+.card .imgdesc { margin: 0; font-size: .85rem; color: var(--muted); }
+.card .imgdesc b { color: var(--ink); }
+
+.threshold { position: relative; z-index: 1; max-width: 44rem; margin: 4rem auto; padding: 2.2rem 2rem; text-align: center; background: var(--card); border: 4px double var(--now); box-shadow: 5px 5px 0 var(--now); }
+.threshold-title { margin: 0 0 .6rem; font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4.5vw, 3.2rem); color: var(--now); }
+.threshold p:last-child { margin: 0 auto; max-width: 32rem; font-style: italic; }
+.tl-end { margin: 0 auto; padding: 5rem 0 7rem; max-width: 40rem; text-align: center; font-family: var(--display); font-style: italic; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.25; }
+
+@media (max-width: 900px) {
+  .tl-line { left: 1.6rem; }
+  .stop { grid-template-columns: 3.4rem 1fr; }
+  .stop .node { grid-column: 1; width: 3.2rem; height: 3.2rem; font-size: .9rem; margin-top: .8rem; }
+  .stop.left .cards, .stop.right .cards { grid-column: 2; }
+  .stop.left .card::after, .stop.right .card::after { left: calc(-.6rem - 1.5px); right: auto; width: .6rem; top: 2.35rem; }
+  .card { grid-template-columns: 1fr; padding-top: 2.6rem; }
+  .card > *, .card .card-plate { grid-column: 1; grid-row: auto; }
+  .card .card-plate { width: 9rem; }
+  .decade { text-align: left; padding-left: 3.4rem; }
+  .threshold { margin: 3rem 0 3rem 3.4rem; padding: 1.6rem 1.2rem; }
+  .counter { top: .6rem; left: .6rem; }
+}
+html.hc .card, html.hc .decade span, html.hc .counter, html.hc .threshold, html.hc .tour, html.hc .plan { box-shadow: none; }
+
+/* fixes: neutralise the old outline-numeral .decade style; counter sits over the centre line (desktop) or bottom-left (phone) */
+.decade { position: relative; left: auto; bottom: auto; transform: none; color: var(--ink); -webkit-text-stroke: 0; white-space: normal; line-height: 1.1; }
+.counter { left: 50%; transform: translateX(-50%); top: .8rem; padding: .2rem .7rem; }
+.counter span { color: var(--ink); font-size: 1.45rem; }
+@media (max-width: 900px) { .counter { left: .6rem; top: auto; bottom: .8rem; transform: none; } }
+.card { padding-top: 2.9rem; }
